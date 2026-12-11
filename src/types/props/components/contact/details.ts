@@ -1,37 +1,42 @@
 import type { INJComponentSlot } from '../../shared';
 
 export interface INJContactInfo {
-  title: string
-  address: string
-  email: string
-  phone: string
+  title?: string
+  address?: string
+  email?: string
+  phone?: string
 }
 
-export type TNJContactInfo = React.ReactNode | Partial<INJContactInfo>;
+export type TNJContactInfo = React.ReactNode | INJContactInfo;
 
-export interface INJWorkHours {
-  start: string
-  end: string
+export interface INJOpeningHours {
+  /** Day or day range as displayed, e.g. `Mon - Fri`. */
+  days: string
+  /** `HH:mm`. Leave `opens`/`closes` out for a closed day. */
+  opens?: string
+  closes?: string
 }
 
 export interface INJContactHours {
-  title: string
-  weekdays: INJWorkHours
-  monday: INJWorkHours
-  tuesday: INJWorkHours
-  wednesday: INJWorkHours
-  thursday: INJWorkHours
-  friday: INJWorkHours
-  saturday: INJWorkHours
-  sunday: INJWorkHours
+  title?: string
+  hours: INJOpeningHours[]
 }
 
-export type TNJContactHours = React.ReactNode | Partial<INJContactHours>;
+export type TNJContactHours = React.ReactNode | INJContactHours;
+
+/** Visible labels of the data mode, so sites in any language can use it. English defaults. */
+export interface INJContactLabels {
+  address: string
+  email: string
+  phone: string
+  closed: string
+}
 
 export interface INJContactDetailsProps {
   className?: string
   njInfo: TNJContactInfo
-  njOpeningHours: TNJContactHours
+  njOpeningHours?: TNJContactHours
+  njLabels?: Partial<INJContactLabels>
 }
 
 export type TNJContactDetailsProps = INJComponentSlot | INJContactDetailsProps;

@@ -1,7 +1,7 @@
 import type {
   INJContactHours,
   INJContactInfo,
-  INJWorkHours,
+  INJContactLabels,
   TNJContactDetailsProps,
 } from '@/types/props/components/contact/details';
 import { isContactHours, isContactInfo } from '@/types/props/components/contact/predicates';
@@ -9,7 +9,14 @@ import classnames from 'classnames';
 
 const DEFAULT_CLASS_NAME = 'nj-contact-details';
 
-const capitalize = (str: string) => str.charAt(0).toUpperCase().concat(str.slice(1));
+const DEFAULT_LABELS: INJContactLabels = {
+  address: 'Address',
+  email: 'Email',
+  phone: 'Phone',
+  closed: 'Closed',
+};
+
+const toTelHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
 export default function NJContactDetails(props: TNJContactDetailsProps) {
   if ('children' in props) {
@@ -22,55 +29,51 @@ export default function NJContactDetails(props: TNJContactDetailsProps) {
     );
   }
 
-  const { className, njInfo, njOpeningHours } = props;
+  const { className, njInfo, njOpeningHours, njLabels } = props;
   const sectionClassname = classnames(DEFAULT_CLASS_NAME, className);
+  const labels = { ...DEFAULT_LABELS, ...njLabels };
 
-  const mapContactInfo = (info: Partial<INJContactInfo>, k: keyof INJContactInfo) => {
-    if (!info[k]) return null;
+  const renderInfo = ({ title, address, email, phone }: INJContactInfo) => (
+    <>
+      {title && <h3>{title}</h3>}
+      {address && <p><strong>{labels.address}:</strong> <span>{address}</span></p>}
+      {email && <p><strong>{labels.email}:</strong> <a href={`mailto:${email}`}>{email}</a></p>}
+      {phone && <p><strong>{labels.phone}:</strong> <a href={toTelHref(phone)}>{phone}</a></p>}
+    </>
+  );
 
-    if (k === 'title') return (
-      <h3 key={k}>{info.title}</h3>
-    );
-    else return (
-      <p key={k}>
-        <strong>{capitalize(k)}: </strong>
-        <span>{info[k]}</span>
-      </p>
-    );
-  };
+  const renderHours = ({ title, hours }: INJContactHours) => {
+    const hoursJsx = hours.map(({ days, opens, closes }) => (
+      <li key={days}>
+        <strong>{days}</strong>: {opens && closes ? `${opens} - ${closes}` : labels.closed}
+      </li>
+    ));
 
-  const mapContactHours = (hours: Partial<INJContactHours>, k: keyof INJContactHours) => {
-    const value = hours[k];
-
-    if (!value) return null;
-
-    if (k === 'title') return (
-      <h3 key={k}>{hours.title}</h3>
-    );
-    else return (
-      <p key={k}>
-        <strong>{capitalize(k)}: </strong>
-        <span>{(value as INJWorkHours).start} - {(value as INJWorkHours).end}</span>
-      </p>
+    return (
+      <>
+        {title && <h3>{title}</h3>}
+        <ul>
+          {hoursJsx}
+        </ul>
+      </>
     );
   };
+
+  const infoJsx = isContactInfo(njInfo) ? renderInfo(njInfo) : njInfo;
+  const hoursJsx = isContactHours(njOpeningHours) ? renderHours(njOpeningHours) : njOpeningHours;
+
+  const hoursBlockJsx = hoursJsx ? (
+    <div className="contact__hours">
+      {hoursJsx}
+    </div>
+  ) : null;
 
   return (
     <section className={sectionClassname}>
       <div className="contact__address">
-        {
-          isContactInfo(njInfo) ?
-            Object.keys(njInfo).map(k => mapContactInfo(njInfo, k as keyof INJContactInfo)) :
-            njInfo
-        }
+        {infoJsx}
       </div>
-      <div className="contact__hours">
-        {
-          isContactHours(njOpeningHours) ?
-            Object.keys(njOpeningHours).map(k => mapContactHours(njOpeningHours, k as keyof INJContactHours)) :
-            njOpeningHours
-        }
-      </div>
+      {hoursBlockJsx}
     </section>
   );
 }
