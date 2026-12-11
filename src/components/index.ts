@@ -1,4 +1,5 @@
 export { default as NJButton } from './Button';
+export { default as NJButtonLink } from './ButtonLink';
 export { default as NJCard } from './Card';
 export { default as NJInput } from './Input';
 export * from './navbar';

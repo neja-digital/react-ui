@@ -2,8 +2,8 @@ import { createRoot } from 'react-dom/client';
 import './app.css';
 import '@neja-digital/css/index.css';
 import {
-  NJButton, NJCard, NJContactDetails, NJInput, NJNavbar, NJNavbarBrand, NJNavbarLink, NJNavbarLinks, NJNavbarMenu,
-  NJNavbarToggle, NJSelect, NJTestimonial, NJTextArea,
+  NJButton, NJButtonLink, NJCard, NJContactDetails, NJInput, NJNavbar, NJNavbarBrand, NJNavbarLink, NJNavbarLinks,
+  NJNavbarMenu, NJNavbarToggle, NJSelect, NJTestimonial, NJTextArea,
 } from './components';
 import NJSystem from './system/NJSystem';
 import type { TNJTheme } from './types/theme';
@@ -46,6 +46,14 @@ createRoot(document.getElementById('root')!).render(
       <div>
         <NJButton njVariant="solid" njColor="primary" njRounded="tight">Solid</NJButton>
         <NJButton njVariant="light" njColor="secondary" njBorder="thin">Light</NJButton>
+        <NJButtonLink
+          href="#contact"
+          njVariant="solid"
+          njColor="primary"
+          njRounded="tight"
+        >
+          Link as button
+        </NJButtonLink>
       </div>
 
       <NJCard
@@ -61,8 +69,11 @@ createRoot(document.getElementById('root')!).render(
         njInfo={{ title: 'Find us', address: 'Main street 1', email: 'info@example.com', phone: '000 000 000' }}
         njOpeningHours={{
           title: 'Opening hours',
-          weekdays: { start: '08:00', end: '17:00' },
-          saturday: { start: '10:00', end: '14:00' },
+          hours: [
+            { days: 'Mon - Fri', opens: '08:00', closes: '17:00' },
+            { days: 'Sat', opens: '10:00', closes: '14:00' },
+            { days: 'Sun' },
+          ],
         }}
       />
 
